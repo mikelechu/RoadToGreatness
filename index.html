@@ -177,7 +177,7 @@ function splash(){const d=document.getElementById('splash');d.innerHTML=`<div><s
 const DATA={'Desayuno y lácteos':'Leche entera|63|3.2|250;Leche desnatada|35|3.4|250;Bebida de soja|40|3.3|250;Yogur natural|60|3.8|125;Yogur griego|120|4|125;Skyr|63|11|150;Queso curado|400|25|40;Mozzarella|280|22|60;Queso fresco|180|12|80;Avena|375|13|60;Cereales de desayuno|380|7|40;Pan blanco|265|9|60;Pan integral|245|11|60;Croissant|406|8|60;Galletas María|440|7|30;Mermelada|250|0.4|20;Mantequilla|740|0.7|10;Crema de cacao|540|6|20;Crema de cacahuete|600|25|20;Miel|304|0.3|15','Carnes, pescado y huevos':'Pechuga de pollo|165|31|150;Muslo de pollo|210|26|150;Pavo|135|29|150;Ternera magra|170|26|150;Carne picada|250|26|150;Lomo de cerdo|200|27|150;Jamón serrano|240|31|50;Jamón cocido|110|19|50;Chorizo|455|24|40;Salmón|208|20|150;Atún al natural|110|25|80;Merluza|90|18|150;Gambas|99|24|100;Huevo|143|12.6|120;Tofu|120|13|150','Hidratos y legumbres':'Arroz cocido|130|2.7|200;Pasta cocida|157|5.8|220;Patata cocida|87|1.9|250;Patatas fritas|312|3.4|150;Boniato|90|2|200;Quinoa cocida|120|4.4|180;Cuscús cocido|112|3.8|180;Lentejas cocidas|116|9|220;Garbanzos cocidos|164|9|200;Alubias cocidas|127|8.7|200','Fruta, verdura y grasas':'Plátano|89|1.1|120;Manzana|52|0.3|180;Naranja|47|0.9|180;Fresas|32|0.7|150;Uvas|69|0.7|120;Sandía|30|0.6|300;Kiwi|61|1.1|80;Aguacate|160|2|100;Tomate|18|0.9|150;Ensalada verde|17|1.3|120;Brócoli|35|2.4|150;Verdura salteada|80|2|200;Aceite de oliva|884|0|10;Nueces|654|15|30;Almendras|579|21|30','Recetas y platos':'Tortilla de patatas|180|6|200;Paella|160|8|350;Gazpacho|45|0.9|300;Cocido|140|9|400;Espaguetis boloñesa|150|8|350;Arroz con pollo|155|10|350;Ensalada César|180|9|300;Lasaña|165|9|300;Pizza|260|11|300;Hamburguesa completa|250|13|250;Kebab|215|12|350;Sushi|150|6|250;Bocadillo de jamón|280|16|180;Sándwich mixto|270|13|150;Croquetas|250|7|150;Puré de verduras|50|1.2|300;Crepes|220|6|120','Bebidas':'Agua|0|0|500;Café solo|2|0.1|60;Café con leche|45|2.4|200;Zumo de naranja|45|0.7|250;Coca-Cola|42|0|330;Refresco zero|0|0|330;Fanta o similar|40|0|330;Bebida isotónica|25|0|500;Bebida energética|45|0|250;Cerveza|43|0.5|330;Vino|85|0.1|150;Batido de proteína con leche|75|9|350;Proteína en polvo|390|78|30;Batido de chocolate|80|3.3|250;Smoothie de frutas|60|0.8|300;Smoothie plátano, avena y leche|100|4|350','Snacks y dulces':'Chocolate negro|550|7|25;Chocolate con leche|535|7.6|25;Helado|207|3.5|100;Patatas de bolsa|536|7|40;Barrita de proteína|370|33|60;Tarta|370|5|100;Donut|420|5|60'};
 const FOODS={};for(const c in DATA)DATA[c]=DATA[c].split(';').map(r=>{const[n,k,p,g]=r.split('|');FOODS[n]=[+k,+p,+g];return n});
 function pick(n){if(!FOODS[n])return;const[k,p,g]=FOODS[n];set('g',g);use(n,k,p);document.getElementById('g')?.scrollIntoView({block:'center'})}
-const plain=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function search(q){const el=document.getElementById('res');if(!el)return;if(!q){el.innerHTML='';return}
  const matches=Object.keys(FOODS).filter(n=>plain(n).includes(plain(q))).slice(0,8);
  el.innerHTML=matches.length?matches.map(n=>`<button type="button" data-food="${esc(n)}">${esc(n)}</button>`).join(''):'<p class="m">No está. Escríbelo abajo o escanéalo.</p>';
@@ -245,25 +245,9 @@ function file(n,t){const a=document.createElement('a');a.href=URL.createObjectUR
 function restore(f){if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(!o.p||!o.d||typeof o.p!=='object'||typeof o.d!=='object')throw 0;const keepUid=S.uid;S={...structuredClone(DEF),...o,p:{...DEF.p,...o.p},uid:keepUid||o.uid||rnd()};S.chats=Array.isArray(S.chats)?S.chats.filter(c=>c&&URLRE.test(c.url||'')&&ROOM.test(c.room||'')):[];done();alert('Copia restaurada')}).catch(()=>alert('Ese archivo no es una copia válida'))}
 function ics(){
  const d=key().replace(/-/g,'');
- const ev=(h,t,r='FREQ=DAILY',i=h)=>`BEGIN:VEVENT
-UID:mitableta-${i}
-DTSTAMP:${d}T000000Z
-DTSTART:${d}T${h}00Z
-DURATION:PT10M
-RRULE:${r};UNTIL=20270630T235959Z
-SUMMARY:${t}
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:${t}
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-`;
+ const ev=(h,t,r='FREQ=DAILY',i=h)=>`BEGIN:VEVENT\r\nUID:mitableta-${i}\r\nDTSTAMP:${d}T000000Z\r\nDTSTART:${d}T${h}00Z\r\nDURATION:PT10M\r\nRRULE:${r};UNTIL=20270630T235959Z\r\nSUMMARY:${t}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${t}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
  const days=['SU','MO','TU','WE','TH','FR','SA'];
- file('recordatorios.ics','BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//mitableta//ES
-'+PLAN.map((p,i)=>ev('0800','Hoy: '+p.replace(/[,;]/g,'\$&'),'FREQ=WEEKLY;BYDAY='+days[i],'plan'+i)).join('')+ev('1400','Anota tu comida')+ev('1930','Mira cuántas calorías te quedan y anota tus pasos')+ev('0900','Pésate en ayunas','FREQ=WEEKLY;BYDAY=MO','peso')+'END:VCALENDAR');
+ file('recordatorios.ics','BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//mitableta//ES\r\n'+PLAN.map((p,i)=>ev('0800','Hoy: '+p.replace(/[,;]/g,'\\$&'),'FREQ=WEEKLY;BYDAY='+days[i],'plan'+i)).join('')+ev('1400','Anota tu comida')+ev('1930','Mira cuántas calorías te quedan y anota tus pasos')+ev('0900','Pésate en ayunas','FREQ=WEEKLY;BYDAY=MO','peso')+'END:VCALENDAR');
 }
 render();
 document.addEventListener('visibilitychange',()=>document.hidden||render());
